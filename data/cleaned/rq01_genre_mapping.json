@@ -1,0 +1,315 @@
+{
+  "description": "Transparent genre harmonization map for RQ01 across IMDb, Rotten Tomatoes and Letterboxd. Raw genres columns are preserved; mapped labels are additive and can be recomputed from this JSON.",
+  "title_key_normalization": "Unicode NFKC-like NFKD accent removal, lowercase, replace non-alphanumeric runs with spaces, collapse whitespace.",
+  "rt_composite_to_unified": {
+    "Action & Adventure": [
+      "Action",
+      "Adventure"
+    ],
+    "Anime & Manga": [
+      "Animation",
+      "Anime"
+    ],
+    "Art House & International": [
+      "Art House & International"
+    ],
+    "Classics": [
+      "Classics"
+    ],
+    "Comedy": [
+      "Comedy"
+    ],
+    "Cult Movies": [
+      "Cult Movies"
+    ],
+    "Documentary": [
+      "Documentary"
+    ],
+    "Drama": [
+      "Drama"
+    ],
+    "Faith & Spirituality": [
+      "Faith & Spirituality"
+    ],
+    "Gay & Lesbian": [
+      "Gay & Lesbian"
+    ],
+    "Horror": [
+      "Horror"
+    ],
+    "Kids & Family": [
+      "Family"
+    ],
+    "Musical & Performing Arts": [
+      "Music",
+      "Musical"
+    ],
+    "Mystery & Suspense": [
+      "Mystery",
+      "Thriller"
+    ],
+    "Romance": [
+      "Romance"
+    ],
+    "Science Fiction & Fantasy": [
+      "Sci-Fi",
+      "Fantasy"
+    ],
+    "Special Interest": [
+      "Special Interest"
+    ],
+    "Sports & Fitness": [
+      "Sport"
+    ],
+    "Television": [
+      "Television"
+    ],
+    "Western": [
+      "Western"
+    ],
+    "Animation": [
+      "Animation"
+    ]
+  },
+  "imdb_genre_to_unified": {
+    "Action": [
+      "Action"
+    ],
+    "Adult": [
+      "Adult"
+    ],
+    "Adventure": [
+      "Adventure"
+    ],
+    "Animation": [
+      "Animation"
+    ],
+    "Biography": [
+      "Biography"
+    ],
+    "Comedy": [
+      "Comedy"
+    ],
+    "Crime": [
+      "Crime"
+    ],
+    "Documentary": [
+      "Documentary"
+    ],
+    "Drama": [
+      "Drama"
+    ],
+    "Family": [
+      "Family"
+    ],
+    "Fantasy": [
+      "Fantasy"
+    ],
+    "Film-Noir": [
+      "Film-Noir"
+    ],
+    "Game-Show": [
+      "Game-Show"
+    ],
+    "History": [
+      "History"
+    ],
+    "Horror": [
+      "Horror"
+    ],
+    "Music": [
+      "Music"
+    ],
+    "Musical": [
+      "Musical"
+    ],
+    "Mystery": [
+      "Mystery"
+    ],
+    "News": [
+      "News"
+    ],
+    "Reality-TV": [
+      "Reality-TV"
+    ],
+    "Romance": [
+      "Romance"
+    ],
+    "Sci-Fi": [
+      "Sci-Fi"
+    ],
+    "Short": [
+      "Short"
+    ],
+    "Sport": [
+      "Sport"
+    ],
+    "Talk-Show": [
+      "Talk-Show"
+    ],
+    "Thriller": [
+      "Thriller"
+    ],
+    "War": [
+      "War"
+    ],
+    "Western": [
+      "Western"
+    ]
+  },
+  "unified_label_set": [
+    "Action",
+    "Adult",
+    "Adventure",
+    "Animation",
+    "Anime",
+    "Art House & International",
+    "Biography",
+    "Classics",
+    "Comedy",
+    "Crime",
+    "Cult Movies",
+    "Documentary",
+    "Drama",
+    "Faith & Spirituality",
+    "Family",
+    "Fantasy",
+    "Film-Noir",
+    "Game-Show",
+    "Gay & Lesbian",
+    "History",
+    "Horror",
+    "Music",
+    "Musical",
+    "Mystery",
+    "News",
+    "Reality-TV",
+    "Romance",
+    "Sci-Fi",
+    "Short",
+    "Special Interest",
+    "Sport",
+    "Talk-Show",
+    "Television",
+    "Thriller",
+    "War",
+    "Western"
+  ],
+  "unmapped_fallback": "Keep original component label unchanged (logged if encountered).",
+  "examples": {
+    "Action & Adventure": [
+      "Action",
+      "Adventure"
+    ],
+    "Science Fiction & Fantasy": [
+      "Sci-Fi",
+      "Fantasy"
+    ],
+    "Kids & Family": [
+      "Family"
+    ],
+    "Mystery & Suspense": [
+      "Mystery",
+      "Thriller"
+    ],
+    "Musical & Performing Arts": [
+      "Music",
+      "Musical"
+    ]
+  },
+  "letterboxd_genre_to_unified": {
+    "Action": [
+      "Action"
+    ],
+    "Adventure": [
+      "Adventure"
+    ],
+    "Animation": [
+      "Animation"
+    ],
+    "Comedy": [
+      "Comedy"
+    ],
+    "Crime": [
+      "Crime"
+    ],
+    "Documentary": [
+      "Documentary"
+    ],
+    "Drama": [
+      "Drama"
+    ],
+    "Family": [
+      "Family"
+    ],
+    "Fantasy": [
+      "Fantasy"
+    ],
+    "History": [
+      "History"
+    ],
+    "Horror": [
+      "Horror"
+    ],
+    "Music": [
+      "Music"
+    ],
+    "Mystery": [
+      "Mystery"
+    ],
+    "Romance": [
+      "Romance"
+    ],
+    "Science Fiction": [
+      "Sci-Fi"
+    ],
+    "TV Movie": [
+      "Television"
+    ],
+    "Thriller": [
+      "Thriller"
+    ],
+    "War": [
+      "War"
+    ],
+    "Western": [
+      "Western"
+    ]
+  },
+  "letterboxd_unmapped_genres": [],
+  "letterboxd_mapping_notes": {
+    "observed_raw_genres": [
+      "Action",
+      "Adventure",
+      "Animation",
+      "Comedy",
+      "Crime",
+      "Documentary",
+      "Drama",
+      "Family",
+      "Fantasy",
+      "History",
+      "Horror",
+      "Music",
+      "Mystery",
+      "Romance",
+      "Science Fiction",
+      "TV Movie",
+      "Thriller",
+      "War",
+      "Western"
+    ],
+    "mapping_count": 19,
+    "all_observed_genres_mapped": true,
+    "alias_choices": {
+      "Science Fiction": [
+        "Sci-Fi"
+      ],
+      "TV Movie": [
+        "Television"
+      ]
+    },
+    "ambiguous_choice_note": "TV Movie is mapped to the existing unified label Television; Science Fiction is mapped to Sci-Fi. Original Letterboxd genres are preserved in rq01_letterboxd_clean.genres and master rt/lb/imdb raw genre columns.",
+    "fallback": "Keep original component label unchanged (logged if encountered)."
+  }
+}

@@ -1,0 +1,24 @@
+genre,Low (<=4.0),Mid,High (>=8.0)
+Action,2927,16557,453
+Adventure,1196,10233,245
+Animation,187,3306,139
+Biography,98,5252,366
+Comedy,3841,40717,754
+Crime,1179,16926,364
+Documentary,199,11925,1275
+Drama,3528,71954,2150
+Family,522,5947,237
+Fantasy,789,5300,123
+Film-Noir,2,829,5
+History,104,4471,278
+Horror,5127,11220,80
+Music,128,3775,338
+Musical,129,2654,138
+Mystery,943,7924,143
+News,0,153,20
+Romance,869,20088,440
+Sci-Fi,1392,3734,60
+Sport,108,2139,139
+Thriller,3040,15116,351
+War,141,3127,166
+Western,136,2440,15

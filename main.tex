@@ -1,0 +1,408 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{placeins}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+
+\title{Statistical Analysis of Genre Preferences and Rating Distributions in Crowdsourced Movie Catalog Data}
+
+\author{
+\IEEEauthorblockN{Muhammad Hamza Ijaz}
+\IEEEauthorblockA{Department of Data Science\\
+Faculty of Computing and Information Technology\\
+University of the Punjab\\
+Lahore, Pakistan\\
+BSDSF25A009@gmail.com\\[1.4ex]
+{\normalsize M. Rafay Ahmad}\\
+Department of Data Science\\
+Faculty of Computing and Information Technology\\
+University of the Punjab\\
+Lahore, Pakistan\\
+BSDSF25A041@gmail.com}
+\and
+\IEEEauthorblockN{Faisal Bukhari}
+\IEEEauthorblockA{Department of Data Science\\
+Faculty of Computing and Information Technology\\
+University of the Punjab\\
+Lahore, Pakistan\\
+faisal.bukhari@pucit.edu.pk}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two films can have the same average score and yet one can have steady reviews, while the other divides it's viewers into love it or hate it. To study this, we analyzed data from five public movie databases---IMDb, Letterboxd, Rotten Tomatoes, MovieLens, and TMDb---focusing on 9,901 shared titles and a total of 32 million ratings. Using basic statistics, we explored ten core questions that cover cross-site agreement, extreme scores, affect of famous cast, release age, runtime, genre variety, early stability, rating distributions, genre disagreement, and vote counts. The platforms agree closely with each other (correlation $r=0.79$ to $0.88$). Extreme scores are rare for a typical film (15.6\%), but become more common when all votes are pooled together (19.0\%). Having a famous cast has a weak link to ratings ($r = 0.054$), IMDb scores lean more toward the low end than a standard normal curve, and popular movies earn higher scores in all 23 genres.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Movie ratings, online review sites, descriptive statistics, confidence intervals, hypothesis tests.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Two movies have the same average even when it either gets a straight 7 star rating from almost everyone while the other gets rated at either 10 or 4. When this happens even if the average is the same, but in reality the viewers feel very differently about the two. This paper is mainly concerned with how commonly that split happens across movie websites and genres. We used different movie databases websites like such as IMDb (scores 1--10), Letterboxd (stars 0.5--5.0), and Rotten Tomatoes (Tomatometer 0--100\%). We also used MovieLens (stars 0.5--5.0) for full vote histories and TMDb dataset for release dates and runtime.
+
+We ask ten simple questions. Each one names the data and the simple test we use.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}
+\item RQ1: Do IMDb, Letterboxd, and Rotten Tomatoes give the same films the same score or rating?
+\item RQ2: How commonly are extremely low and high scores are observed?
+\item RQ3: Do films with famous lead actors earn higher ratings?
+\item RQ4: Do older films or films rated at an older age score higher?
+\item RQ5: Do multi-genre films split viewers more than single-genre films?
+\item RQ6: Do early MovieLens scores settle quickly over 24 months?
+\item RQ7: Do IMDb ratings follow a normal bell curve and its cutoff rules?
+\item RQ8: Which genres split viewers most, and which agree most?
+\item RQ9: Do longer films earn higher ratings overall?
+\item RQ10: Do the most-voted films score higher across genres?
+\end{itemize}
+
+\section{What Earlier Studies Found}
+
+Websites like Letterboxd \cite{letterboxd} and Rotten Tomatoes \cite{rottentomatoes} only give a single overall rating or score to a movie, which usually isn't enough to describe the whole picture. Earliar studies that compared different movie sites found that the mostly agree on a particular score, even if they are not completely the same \cite{ramos2015,amendola2015,baugher2016}. MovieLens is a commonly used free database for research which we will be using \cite{harper2015}. Online ratings often tend to accumulate at the top or split viewers into lovers or haters \cite{hu2009,schoenmueller2020}. That means quick averages are useful, but at the same time a single score or rating leaves out a lot of what viewers actually thinks about the film or movie.
+
+People often tend to watch based on what reviews tell them about a particular show, which means the prior reviews are important as they directly influence the ratings which might come later \cite{li2008,godes2012,lee2015,moe2010}. Depending on how a website calculates the average of a show, completely different movies can end up at being the top of the list \cite{wasserman2015,trigueiro2025}. A movie having multiple genre's and famous actors can also affect the rating of the show. \cite{hsu2006,elberse2007,hofmann2017}. In this paper we look at five public datasets and straight forward patterns while keeping the math simple and easy to follow.
+
+\section{Data and Simple Methods}
+
+\subsection{Five Public Movie Data Sets}
+We use five clean public files, each one having its own rating scale.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}ll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Source & Scale & Clean rows & Main role\\
+\midrule
+IMDb & 1--10 & 765,161 movies & Ratings, votes, runtime\\
+MovieLens 32M & 0.5--5.0 & 84,432 rated films & 32.0M ratings, vote history\\
+Letterboxd & 0.5--5.0 & 90,999 rated films & Ratings only; no vote count\\
+Rotten Tomatoes & 0--100\% & 17,712 audience-rated & Audience positive share\\
+TMDb v11 & Metadata & 1,152,450 released & Release dates, runtime, links\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{English Cheat Sheet and Two Limitations}
+We use only eleven introductory tools.
+\begin{flushleft}
+\footnotesize
+\setlength{\baselineskip}{10pt}
+Descriptive: mean, median, Standard Deviation, variance, Inter Quartile Range, counts, percentages.\\
+Pearson's $r$ and simple regression: slope, intercept, and $R^2$ (correlation).\\
+Basic probability: $P(X=x)$ and conditional $P(A\mid B)$.\\
+Normal standard: $z=(x-\text{mean})/\text{SD}$ gives a tail probability.\\
+Normal inverse: bottom and top 5\% cutoffs sit near $z=\mp1.645$.\\
+Chebyshev $k=1,2,3$ floor: 0, 75, 88.9\%; normal rule: 68.3, 95.4, 99.7\%.\\
+Standard error: $\text{SE}=s/\sqrt{n}$ shows how much a mean bounces.\\
+95\% Confidence Interval: estimate $\pm1.96\,\text{SE}$ for one mean or a difference.\\
+One-sample $t$-test: two-sided test of one mean, $\alpha=0.05$.\\
+Welch $t$-test: two-sided two-mean test, $\alpha=0.05$; uneven groups safer.\\
+Chi-square: checks whether two categorical variables are linked.
+\end{flushleft}
+
+We have to keep two limitations in our minds across all analyses. First one is that a single movie can have multiple genres, so each show is counted once per genre. Second the data shows correlations and not casual affects. So for the two group comparisons we use Welch's $t$-test since it is safer when group size are uneven.
+
+\begin{table*}[!t]
+\centering
+\caption{Platform agreement (RQ01) and extreme ratings (RQ02). Each site keeps its raw scale: IMDb 1--10, Letterboxd 0.5--5.0, and Rotten Tomatoes audience 0--100\% positive.}
+\label{tab:one}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\textbf{RQ01: platform summary (9,901 shared films)}\par\smallskip
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Platform & Mean & SD & Median & IQR & 95\% CI\\
+\midrule
+IMDb & 6.415 & 0.971 & 6.50 & 1.30 & [6.396, 6.434]\\
+Letterboxd & 3.163 & 0.514 & 3.19 & 0.69 & [3.153, 3.173]\\
+RT audience & 60.929 & 20.180 & 63.00 & 33.00 & [60.531, 61.326]\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{minipage}[t]{0.46\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ01: agreement between sites}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Pair of sites & Pearson $r$ & $R^2$ & Slope\\
+\midrule
+IMDb--Letterboxd & 0.879 & 0.772 & 0.465\\
+IMDb--RT audience & 0.841 & 0.707 & 17.472\\
+Letterboxd--RT audience & 0.788 & 0.622 & 30.948\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ02: extreme scores (11,621 films)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Counting method & Low 0.5--1.0 & High 5.0 & Any extreme\\
+\midrule
+Average film & 6.71\% & 8.86\% & 15.57\%\\
+All votes pooled & 4.46\% & 14.48\% & 18.95\%\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Trimmed mean $-$ raw mean: $+0.0132$ stars, 95\% CI [0.0099, 0.0164], $t=7.97$, $p<0.001$.\par\smallskip
+Genre $\times$ rating type: $\chi^2=394{,}376$, df $=36$, $p<0.001$.
+\end{minipage}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\raggedright
+Note: the genre table has 19 genres and 84,945,869 expanded rows, which is larger than the 30,941,382 ratings because a multi-genre film is counted once in each of its genres.
+\end{minipage}
+\end{table*}
+
+\section{Results}
+
+\textbf{RQ1 -- Do different movie websites generally give movies similar ratings or do they disagree with each other ?} When we checked whether the three sites that ranked the 9,901 films, we found that \emph{generally the scores were similar for most.} We used Pearson's correlation, simple regression, and raw-scale summaries. The sites agree closely on which genres score higher usually and also on how they rank films from best to worst. On IMDb's 1 to 10 scale, a typical movie had an average rating of 6.41 out of 10, whereas Letterboxd had a 3.16 rating out of 5 stars on a 0.5 to 5.0 star scale, and finally RT audience had an average of 60.93\% rating on a 0\% to 100\% scale. Each $r$ value measures how closely two websites rank the same movies (where 1.0 means a complete agreement and 0 indicates complete disagreement). Correlations were $r=0.879$ between IMDb Vs Letterboxd, $0.841$ between IMDb Vs RT, and $0.788$ between Letterboxd and RT, with $R^2$ from 0.622 to 0.772 that tells us that we are 62\% to 77\% sure about the rating of a movie on another platform if we know the rating of the same movie from another site. (Table~\ref{tab:one}). Figure~\ref{fig:one}A shows the same genre order on all three sites.
+
+\textbf{RQ2 -- How common is for extreme scores to occur?} We counted low scores (0.5--1.0) and top scores (5.0) for 11,621 MovieLens films with at least being rated by 100 or more people and came to know that \emph{for a typical movie extreme scores are rare}, However if you pile up millions of ratings in one large pool \emph{they show up more often}, because popular movies with lots of votes tends to get more 5 star ratings. We used percentages, a one-sample $t$-test on the trimmed-minus-raw mean shift, and a chi-square test. For a typical film, about 6.71\% (0.5 to 0.1) of its votes are low scores and 8.86\% (5.0 stars) are its high scores adding to a total of 15.57\% extreme scores overall, while on the other hand pooled votes gave 4.46\% low scores, 14.48\% high scores, adding up to a total of 18.95\% of extreme scores. Looking upon individual genres where votes are combined, \textbf{Thriller} has the least extreme ratings of about 17.53\%, while \textbf{Film-Noir} has the highest 24.41\%. Removing the extreme scores to calculate the average only shifted it about $+0.0132$ stars, the 95\% CI shows that the true shift is almost certainly between about 0.010 and 0.016 stars and even though this change is statistically significant because of the large sample size ($t = 7.97$, $p < 0.001$), a shift of 0.0132 stars is far too small to make any practical difference to a movie's rating. Genre and rating type were linked ($\chi^2=394{,}376$, df $=36$, $p<0.001$). That genre table has 84,945,869 rows, more than the 30,941,382 ratings, because multi-genre films are counted once in each genre. See Table~\ref{tab:one}.
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figures/fig1_simple.pdf}{%
+  \includegraphics[width=0.96\textwidth]{figures/fig1_simple.pdf}%
+}{%
+  \framebox{\parbox[c][2.4in][c]{0.92\textwidth}{\centering\small\textbf{Figure 1 (Preview Placeholder)}\\[4pt]\texttt{figures/fig1\_simple.pdf} will appear here automatically when compiled in your Overleaf project.}}%
+}
+\caption{(A) Genre z-scores across IMDb, Letterboxd, and RT audience on one common ruler. (B) IMDb ratings with an overlaid normal curve; dashed lines mark 4.0 and 8.0, dotted lines mark the predicted 5\% and 95\% cutoffs, and dash-dot lines mark the real cutoffs.}
+\label{fig:one}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Summary of tests for RQ03--RQ06. All tests are two-sided at $\alpha=0.05$; CIs are 95\% confidence intervals.}
+\label{tab:two}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ03: cast fame (137,905 films; Top-10\% vs rest)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Comparison & $n_1$ vs $n_2$ & Diff [95\% CI] & $p$\\
+\midrule
+Top 10\% cast & 13,793 vs 124,112 & $+0.110$ [0.090, 0.130] & $<0.001$\\
+Top 25\% cast & 34,477 vs 103,428 & $+0.035$ [0.020, 0.049] & $<0.001$\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Log10 prior votes vs rating: $r=0.054$, $R^2=0.003$. Genre gaps: $+0.039$ (Drama) to $+0.370$ (Horror).
+
+\medskip
+\textbf{RQ04: release era and age (11,621 films)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Comparison & $n_1$ vs $n_2$ & Diff [95\% CI] & $p$\\
+\midrule
+Before 2000 vs 2000+ & 5,543 vs 6,078 & $+0.046$ [0.029, 0.063] & $<0.001$\\
+Age 20+ vs Year 1 & 7.47M vs 3.68M & $+0.232$ [0.230, 0.233] & $<0.001$\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Release year $r=-0.181$; age when rated $r=0.241$; decade $\times$ tier $\chi^2=631.25$, df $=16$, $p<0.001$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ05: genre breadth (11,621 films)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Measure & Single vs Multi & Diff [95\% CI] & $p$\\
+\midrule
+Rating SD & 0.970 vs 0.975 & $-0.005$ [$-0.010$, $-0.0001$] & $0.045$\\
+Mean rating & 3.324 vs 3.272 & $+0.052$ [0.033, 0.071] & $<0.001$\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Group sizes: single $n=3{,}443$; multi $n=8{,}178$.
+
+\medskip
+\textbf{RQ06: early stability (4,030 tracked films)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Measure & Value & 95\% CI / note & $p$\\
+\midrule
+Month-12 $-$ Month-1 drift & $+0.019$ & [0.009, 0.029] & $<0.001$\\
+Within 0.10 of 24-month mean & 85.9\% & at Month 12 & ---\\
+Average SE, Month 1 to 12 & 0.247 to 0.094 & votes 52 to 495 & ---\\
+Quiet vs busy bounce & 0.294 vs 0.174 & $+0.120$ [0.107, 0.133] & $<0.001$\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{table*}
+
+\textbf{RQ3 -- Do famous actors have any effect on ratings?} We looked at 137,905 regular films (non-adult) that had atleast 100+ votes on IMDb to see if movies having famous lead actors actually got higher scores and came to know that it had \emph{barely any deviation and almost no meaningful effect on movie's IMBd rating.} We used Pearson's correlation on log10 prior votes and Welch's $t$-tests, which stay safer when group sizes are uneven and spreads can vary. Famous cast has only a weak link with rating. Instead of comparing raw vote counts (where superstars have vast amounts of votes as compared to lesser-known actors), we use the base-10 logarithm to compress the scale and make comparisons fair. Which in turn gave the the Pearson's correlation about $r=0.054$ (where 0 shows no linear relationship) and $R^2=0.003$ (which shows how much of the variation in ratings is explained by cast fame which i this case is only \textbf{0.3\%}. In other words, 99.7\% of times the movie score has nothing to do with lead-actor fame. Films with the top 10\% most famous casts averaged about 5.92 stars versus 5.81 for the rest a difference of just \textbf{0.110 stars}, which tells us that with 95\% CI between 0.090 and 0.130 stars this star gap is statistically real due to the large sample of 137,905 films. If we increase the famous casts to top 25\% shrinks it further to a minimal of \textbf{0.035}. Note that prior votes are from a later snapshot, so fame is a rough proxy. See Table~\ref{tab:two}.
+
+\newpage
+\textbf{RQ4 -- Do older films score higher compared to new ones and films rated at older times tend to have higher ratings?} We looked at 11,621 MovieLens movies each with a minimum of 100 votes and grouped them by the decade they were released and tested whether older movies get better scores. We used Welch's $t$-tests, Pearson's correlation, and a chi-square test to analyse the data and came to know that \emph{older movies don't automatically win just for being old, further the pattern isn't a simple straight line.} On MovieLens's 5-star scale, movies from the \textbf{1920s} got the highest average rating of \textbf{3.67 stars}, while movies from the \textbf{1980s} got the lowest of \textbf{3.17 stars}. Now if we split movies into two big groups-released before 2000 Vs 2000 and later, older films (before 2000) gave an average score \textbf{3.31 stars} whereas newer one's gave an average of \textbf{3.27 stars}. Further we found that people rated a movie that was already 20+ years old an average score of \textbf{3.73 stars} and \textbf{3.50 stars} for movies rated in their first year, a noticeable $+0.232$ stars higher and the 95\% CI is between 0.230 and 0.233 with a $p < 0.001$. So we conclude that newer movies tend to get slightly lower ratings ($r = -0.181$), while older ones tend to score a bit higher ($r = 0.241$). See Table~\ref{tab:two}.
+
+\textbf{RQ5 -- Do multi-genre films split viewers more?} We compared single- and multi-genre films for 11,621 MovieLens films with atleast a 100+ ratings using Welch's $t$-tests and 95\% CIs and concluded that \emph{it barely had any effect and moreover mixing genres makes almost no real difference in how much viewers disagree.} Out of our movies, 3,443 were of single genre category and had a mean standard deviation (SD) of 0.970 while the other 8,178 movies belonged to multiple genres and had a SD of 0.975, a difference of just $-0.005$, meaning both groups split viewers almost the same and we are 95\% sure the true difference in SD is between $-0.010$ and $-0.0001$ because $p = 0.045$ is just under 0.05 and barelyy passes the test for being ``statistically significant''. Single genre movies averaged about 3.324 stars while multi-genre movies averaged around 3.272 stars, so single-genre films score slightly higher by 0.052 stars and we are 95\% confident that the rating gap likely falls between 0.033 and 0.071 stars with $p < 0.001$. See Table~\ref{tab:two}.
+
+\textbf{RQ6 -- Do early scores settle quickly?} We tested on 4,030 movies. We tested on their first two years. We checked them with a one-sample $t$-test, Standard Error (SE) and Welch $t$-test. We found that from Month 1 to Month 12, the average score barely changed. There was only $+0.0019$ stars increase (95\% CI [0.009, 0.029], $p < 0.001$). And By Month 12, 85.9\% of these movies were already within 0.10 stars of their 2-year rating. We noticed that as more people voted the Standard Error dropped from 0.247 to 0.094. Also the Movies with less early votes moved by 0.294 stars, while movies with lots of early votes moved by 0.174 stars (gap of $+0.120$, 95\% CI [0.107, 0.133], $p < 0.001$). Now if we look at everything, we have come to know that the early movies get extreme scores but it settles down very fast. For all detail See Table~\ref{tab:two}.
+
+\begin{table*}[!t]
+\centering
+\caption{Distribution shape (RQ07), divided genres (RQ08), runtime (RQ09), and vote volume (RQ10). CIs are 95\% confidence intervals.}
+\label{tab:three}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ07: normal curve vs real IMDb ratings (148,173 films)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Check & Predicted & Actual\\
+\midrule
+Share at 4.0 or below & 6.78\% & 9.16\%\\
+Share at 8.0 or above & 5.00\% & 2.96\%\\
+Bottom 5\% cutoff & 3.805 & 3.50\\
+Top 5\% cutoff & 8.000 & 7.70\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Chebyshev floor / normal rule / actual within $k$ SD: $k=1$ 0 / 68.3 / 68.7\%; $k=2$ 75.0 / 95.4 / 95.0\%; $k=3$ 88.9 / 99.7 / 99.6\%. Mean $=5.90$, SD $=1.28$. Genre $\times$ tail: $\chi^2=23{,}129$, df $=44$, $p<0.001$; 23 genres, 300,651 expanded rows.
+
+\medskip
+\textbf{RQ09: runtime and rating (49,730 films, 1,000+ votes)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Bucket & $n$ & Mean & 95\% CI\\
+\midrule
+Short ($<90$ min) & 10,044 & 5.826 & [5.800, 5.851]\\
+Standard (90--120) & 29,371 & 6.195 & [6.183, 6.207]\\
+Long ($>120$ min) & 10,315 & 6.718 & [6.696, 6.739]\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Long $-$ Short $=+0.892$ [0.859, 0.926]; Long $-$ Standard $=+0.522$ [0.498, 0.547]; both $p<0.001$. Runtime $r=0.262$, $R^2=0.069$; bucket $\times$ high rating ($\ge7.5$): $\chi^2=2{,}168.69$, df $=2$, $p<0.001$.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+\raggedright
+\textbf{RQ08: most-divided and most-consistent genres (mean SD)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Genre ($n$) & Mean SD & 95\% CI\\
+\midrule
+Children (702) & 1.040 & [1.033, 1.048]\\
+IMAX (156) & 1.040 & [1.023, 1.056]\\
+Horror (1,299) & 1.036 & [1.030, 1.041]\\
+Animation (525) & 1.023 & [1.013, 1.033]\\
+Fantasy (844) & 1.016 & [1.009, 1.023]\\
+\midrule
+Drama (5,629) & 0.944 & [0.941, 0.947]\\
+Western (218) & 0.932 & [0.920, 0.944]\\
+Crime (1,426) & 0.928 & [0.922, 0.934]\\
+War (482) & 0.925 & [0.916, 0.934]\\
+Film-Noir (117) & 0.866 & [0.850, 0.883]\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Catalog mean SD $=0.973$; top and bottom vs catalog $p<0.001$; top $-$ bottom $=+0.174$ [0.156, 0.192]. Mean rating vs SD: $r=-0.531$, $R^2=0.282$, $p<0.001$.
+
+\medskip
+\textbf{RQ10: vote volume (148,173 films; 23 genres)}\par\smallskip
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+ & Top 10\% & Rest & Gap [95\% CI]\\
+\midrule
+Mean IMDb rating & 6.552 & 5.831 & $+0.721$ [0.704, 0.739]\\
+\bottomrule
+\end{tabularx}\par\smallskip
+Top 10\% cutoff $=7{,}864$ votes; Welch $p<0.001$. Biggest gaps: Sci-Fi $+1.639$, Horror $+1.388$, Thriller $+1.195$; smallest: Music $+0.228$. Raw votes within $k$ SD (Chebyshev / normal / actual): $k=1$ 0 / 68.3 / 97.4\%; $k=2$ 75.0 / 95.4 / 98.5\%; $k=3$ 88.9 / 99.7 / 99.0\%. Log10 votes vs rating: $r=0.205$, $R^2=0.042$.
+\end{minipage}
+\end{table*}
+
+\textbf{RQ7 -- Do IMDb ratings fit a bell curve?} IMDB scores dont make a perfect bell curve. We checked on 148,173 movies (each with 100+ votes) using $z$-score. bell-curve cutoffs, Chebyshev's safety rule, and a chi-square test. We found that the average score was 5.90. The standard deviaton was 1.28. The middle looks close to a bell curve but the left and right ends don't meet. For low scores (like 4.0 or lower), the bell curve predicted 6.78\% but the real life value was 9.16\%. Also for high scores (like 8.0 or higher), the bell curve predicted 5.00\%, but real life had only 2.96\%. We also found that the bottom 5\% rated movies were predicted to stop at 3.81, but they stopped 3.50. The top 5\% rated movies were predicted to start at 8.00, but they started at 7.70. Also for Chebyshev's safety rule we found that it passed easily. 68.7\% of movies were in 1 Standard Deviation, 95.0\% in 2 Standard Deviations (minimum needed: 75.0\%), and \textbf{99.6\%} in 3 Standard Deviations (minimum needed: 88.9\%). From the chi-square test, we found that some genres fall more into the low, middle, or high rating groups. That table has 300,651 rows instead of 148,173 rows because movies with more than one genre are counted once in each genre. See Table~\ref{tab:three}.
+
+\textbf{RQ8 -- Which genres split viewers most?} We tested and ranked 19 MovieLens genres. We only used movies with 100+ ratings. We used average rating spread (Standard Deviation), where a bigger Standard Deviation means viewers disagree more. Also to check the differences we used one-sample $t$-tests, a Welch $t$-test, and Pearson's correlation. We found that genre ``Children'' had the most disagreement (average SD $= 1.040$, 702 movies). And we found that Film-Noir has the least disagreement (average SD $= 0.866$, 117 movies). From this we can tell that both of them are far away from the overall average Standard Deviation of 0.973 ($p < 0.001$). We also found a link between a movie's average score and how much people disagree from it. We found the correlation $r = -0.531$ and $R^2 = 0.282$. From all of this we found results that, Yes. Some movie genres split people a lot more than others and high rated movies have less disagreement. For details see Table~\ref{tab:three}.
+
+\textbf{RQ9 -- Do longer movies score higher?} We analyzed 49,730 IMDb movies (each with 1,000+ votes and a valid length). We tested them using Pearson's correlation, Welch's $t$-tests, and a chi-square test. We found that short movies under 90 minutes (10,044 movies) gave an average of 5.83 points. Also standard movies from 90 to 120 minutes (29,371 movies) gave an average of 6.20 points. And long movies over 120 minutes (10,315 movies) gave an average of 6.72 points. We also found that long movies beat the short movies by $+0.892$ points (95\% CI [0.859, 0.926], $p < 0.001$). And long movies beat the standard movies by $+0.522$ points (95\% CI [0.498, 0.547], $p < 0.001$). We found that The correlation between length and rating was $r = 0.262$ ($R^2 = 0.069$). From the correlation test we can tell that movie's length only explain 7\% of the score differences. From the chi-square test, we found that high scores (7.5 or higher) are not spread evenly across short, standard, and long movies ($\chi^2 = 2{,}168.69$, df $= 2$, $p < 0.001$). For details see Table~\ref{tab:three}.
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{figures/fig2_simple.pdf}{%
+  \includegraphics[width=0.96\textwidth]{figures/fig2_simple.pdf}%
+}{%
+  \framebox{\parbox[c][2.1in][c]{0.92\textwidth}{\centering\small\textbf{Figure 2 (Preview Placeholder)}\\[4pt]\texttt{figures/fig2\_simple.pdf} will appear here automatically when compiled in your Overleaf project.}}%
+}
+\caption{(A) Top 10\% most-voted IMDb films (orange diamonds) vs.\ the remaining 90\% (gray dots) by genre. (B) Five most-divided genres (orange) and five most-consistent genres (blue) by mean film rating SD, with 95\% confidence intervals.}
+\label{fig:two}
+\end{figure*}
+
+\textbf{RQ10 -- Do popular movies score higher?} For this we compared the top 10\% most voted IMDb movies (those with 7,864 or more votes) against the remaining 90\% across 148,173 movies and 23 genres. We used Welch's $t$-tests, Chebyshev's safety rule on raw votes, and Pearson's correlation on log10 votes (which shrinks huge vote counts onto a smaller and easier scale). Using the two-sided Welch's $t$-test, we found that overall the top 10\% voted movies gave an average of 6.55 points while the rest of 90\% of movies gave an average of 5.83 points. This is a gap of $+0.721$ points (95\% CI [0.704, 0.739], $p < 0.001$). We also tested on other genres too and the biggest gaps were showed up in Sci-Fi ($+1.639$), Horror ($+1.388$), and Thriller ($+1.195$), while the smallest gap was in Music ($+0.228$). Also Log10 votes and rating had a correlation of $r = 0.205$ and $R^2 = 0.042$. We learnt from this that vote count only explain about 4\% of score differences. For raw votes, 97.4\% of movies were within 1 Standard Deviation, 98.5\% within 2 Standard Deviations, and 99.0\% within 3 Standard Deviation. This is well above Chebyshev's minimum floors of 0\%, 75.0\%, and 88.9\%. For details see Fig.~\ref{fig:two}A and Table~\ref{tab:three}.
+
+\section{What It All Means and Honest Limits}
+
+\textbf{Patterns we feel confident about.} All three movie websites rank each genre in almost the same score and order, If IMDB gives a movie a good score then other websites also have good score of that movie. Using the correlation test we found that every pairwise correlation is above 0.78. So, websites rank movies in same order. We are confident about extreme scores too because when we removed the extreme scores from ratings like 0.5 stars or 5 stars. The overall average mean of the remaining ratings moved the actual rating by only 0.0132 stars. Also, we found that if you look at like one movie, about (15.6\%) of it's ratings are extreme. But if you use all 30.9 million votes data in the analysis. The number 15.6\% goes to 19.0\%. This shows that extremely hit movies get a ton of 5 star votes. Which pushes the results. Now for the bell curve test, on IMDB we found that 68.7\% of movies sit in 1 SD. Also, different test like Chebyshev's test. We found that 1 SD is same for all which is close to 0\%, but its 2 SD is 75\% and 3 SD is 88.9\%. And 3 SD is really close to IMDB which was 99.6\%. Now for the Popular movies, we found that in all 23 IMDB genres, the top 10\% beats the rest of movies. And if we put all movies data together, the popular beat the rest in all 23 genres by 0.72 points overall, and long movies beat short films by 0.89 points. Lastly, for early Month 1 of movie, we found that the mean Standard Error was 0.247 which drops to 0.0094 by Month 12. Which makes us certain that early scores settle down quickly.
+
+\textbf{Smaller or mixed findings.} We found that having a famous actor only increases the score by just 0.11 points on IMDB for the top 10\% rated movies (and 0.035 for the top 25\% rated movies). This is limited because our analysis was from older data and we didn't test it on latest live data. So this is a rough test. Also for 2-genre movies (Multi-genre movies), we found that the Standard Deviation for 2-genre movies was 0.975 and 1-genre movies (Single-genre movies) had Standard Deviation of 0.970. This is only 0.005 higher than the 2-genre movies. Release year and movie's age didn't change much older movies had higher scores but it changed later on so it was mostly ups and downs. We also did analysis of movies runtime (length of movie in minutes) and we found that runtime only effected the score by 7\% so it tells us that other factors like story, script, acting etc matter more. The gap between the most argued movies genres (like Children) and most praised genres (like Film-Noir) had a clear difference of 0.174. We also found that having famous actors in a movie only boosted it's score by $+0.37$ in Horror and almost nothing in Drama which was $+0.04$. We also found that having more vote counts only adds $+0.23$ points in Music but a massive $+1.64$ points in Sci-Fi.
+
+\textbf{Four honest limits.} (1) \emph{Overlapping genres:} One movie can be in multiple genres like Horror, Drama, Sci-Fi etc. This made the non-unique data massive which was about 84.9 Million rows. So we can't be sure that genre alone caused the score. (2) \emph{Snapshot matching:} Our data was made from multiple datasets by matching movies in all datasets. Having latest data is hard because scraping data from websites like IMDB goes against their policy. (3) \emph{Not cause and effect:} These tests we did only shows patterns. It can't tell what is the cause and effect of each genre in detail. (4) \emph{Simple tools only:} We used simple and easy tests which an undergraduate student can understand and verify too.
+
+\section{Conclusion --- Our Ten-Question Answer Key}
+
+Below is the final conclusion of each research questions (what we call RQs in short).
+
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{RQ01:} Yes, the three websites IMDB, Letterboxd and Rotten Tomatoes agree closely ($r=0.79$ to $0.88$ where $r = 1.00$ means perfect match). This shows that all websites rank genres very alike.
+\item \textbf{RQ02:} Mostly No, the average single movie has few extremes (about 15.6\% of it's ratings), but all the ratings scores from all movies increases it's extreme scores (from 15.6\% to 19.0\%).
+\item \textbf{RQ03:} No, The famous actors in the top 10\% rated movies increases the score by 0.11 points only on IMDB and the correlation test ($r = 0.054$) is almost flat too. So famous actors don't effect the score much.
+\item \textbf{RQ04:} No, 1920s averaged high (3.67), but the 1980s dropped (3.17), and then the pre-2000 movies beat 2000+ movies by just 0.046 stars.
+\item \textbf{RQ05:} Barely, multi-genre have almost the exact same spread of Standard Deviation as single-genre movies (0.975 vs.\ 0.970). Which is only 0.005 gap. The average mean is also just 0.052 stars lower in multi-genre movies.
+\item \textbf{RQ06:} Yes, The scores settle fast. Out of the 4,030 tracked movies, 85.9\% were already within 0.10 stars of their 2-year rating by Month 12.
+\item \textbf{RQ07:} No, IMDb has more low scores (4.0 or lower) and fewer high scores (8.0 or higher) than expected, so the top 5\% start at 7.70 instead of 8.00.
+\item \textbf{RQ08:} Yes, The genre ``Children'' splits viewers the most (Standard Deviation 1.040) and ``IMAX'' splits at 1.040, while Film-Noir has the strongest agreement (SD 0.866). Higher-rated movies splits users more ($r = -0.531$).
+\item \textbf{RQ09:} Yes. On IMDb, movies over 2 hours average 6.72 points, beating movies under 90 minutes which average 5.83. The gap is 0.89 points.
+\item \textbf{RQ10:} Yes, In all 23 genres we checked that the top 10\% most-voted IMDb movies (7,864+ votes) beat the remaining 90\%, winning by 0.72 points overall.
+\end{enumerate}
+
+\vspace{2pt}
+\noindent\textbf{Data and Code Availability.} All datasets and python files used in this research are on github..............................................
+
+{\linespread{0.93}\selectfont
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}
+\bibitem{letterboxd} Letterboxd, ``Letterboxd: Social film discovery.'' [Online]. Available: \url{https://letterboxd.com/}
+\bibitem{rottentomatoes} Rotten Tomatoes, ``Rotten Tomatoes movies and critics reviews.'' [Online]. Available: \url{https://www.rottentomatoes.com/}
+\bibitem{ramos2015} M. Ramos, A. M. Caldeira, and C. Anteneodo, ``Statistical patterns in movie rating behavior,'' \emph{PLOS ONE}, vol. 10, no. 8, art. e0136083, 2015.
+\bibitem{amendola2015} L. Amendola, V. Marra, and M. Quartin, ``The evolving perception of controversial movies,'' \emph{Palgrave Communications}, vol. 1, art. 15038, 2015.
+\bibitem{baugher2016} R. Baugher and C. Ramos, ``The cross-platform consistency of online user movie ratings,'' \emph{Atlantic Marketing Journal}, vol. 5, no. 3, art. 9, 2016.
+\bibitem{harper2015} F. M. Harper and J. A. Konstan, ``The MovieLens datasets: History and context,'' \emph{ACM Trans. Interactive Intelligent Systems}, vol. 5, no. 4, art. 19, 2015.
+\bibitem{hu2009} N. Hu, J. Zhang, and P. A. Pavlou, ``Overcoming the J-shaped distribution of product reviews,'' \emph{Communications of the ACM}, vol. 52, no. 10, pp. 144--147, 2009.
+\bibitem{schoenmueller2020} V. Schoenmueller, O. Netzer, and F. Stahl, ``The polarity of online reviews: Prevalence, drivers and implications,'' \emph{Journal of Marketing Research}, vol. 57, no. 5, pp. 853--877, 2020.
+\bibitem{li2008} X. Li and L. M. Hitt, ``Self-selection and information role of online product reviews,'' \emph{Information Systems Research}, vol. 19, no. 4, pp. 456--474, 2008.
+\bibitem{godes2012} D. Godes and J. C. Silva, ``Sequential and temporal dynamics of online opinion,'' \emph{Marketing Science}, vol. 31, no. 3, pp. 448--473, 2012.
+\bibitem{lee2015} J. Y. Lee, K. Hosanagar, and Y. Tan, ``Do I follow my friends or the crowd? Information cascades in online movie ratings,'' \emph{Management Science}, vol. 61, no. 9, pp. 2241--2258, 2015.
+\bibitem{moe2010} S. Moon, P. K. Bergey, and D. Iacobucci, ``Dynamic effects among movie ratings, movie revenues, and viewer satisfaction,'' \emph{Journal of Marketing}, vol. 74, no. 1, pp. 108--121, 2010.
+\bibitem{wasserman2015} M. Wasserman, H. T. Zeng, and L. A. N. Amaral, ``Cross-evaluation of metrics to estimate the significance of creative works,'' \emph{Proc. National Academy of Sciences}, vol. 112, no. 5, pp. 1281--1286, 2015.
+\bibitem{trigueiro2025} L. C. S. Trigueiro et al., ``Behind the stars: Uncovering hidden adjustments in Letterboxd film ratings,'' in \emph{Proc. 31st Brazilian Symp. Multimedia and the Web (WebMedia)}, pp. 94--102, 2025.
+\bibitem{hsu2006} G. Hsu, ``Tacks of all trades and masters of none: Audiences' reactions to spanning genres in feature film production,'' \emph{Administrative Science Quarterly}, vol. 51, no. 3, pp. 420--450, 2006.
+\bibitem{elberse2007} A. Elberse, ``The power of stars: Do star actors drive the success of movies?,'' \emph{Journal of Marketing}, vol. 71, no. 4, pp. 102--120, 2007.
+\bibitem{hofmann2017} J. Hofmann, M. Clement, F. V\"olckner, and T. Hennig-Thurau, ``Empirical generalizations on the impact of stars on the economic success of movies,'' \emph{International Journal of Research in Marketing}, vol. 34, no. 2, pp. 442--461, 2017.
+\end{thebibliography}
+}
+
+\end{document}
